@@ -19,8 +19,7 @@ The plugin is not in the QGIS plugin repository yet, so it is installed from a z
 1. On the repository's [Releases page](https://github.com/lniemi/spatial-orbatter/releases),
    pick a numbered release for normal use, or the **Development build** to try what is
    coming: it is rebuilt after every change merged into `develop`, and has passed the quick
-   tests but not the full test matrix a release goes through. The repository is private
-   for now, so this needs a GitHub account with access to it.
+   tests but not the full test matrix a release goes through.
 2. Under the release's **Assets**, download **`spatial-orbatter-X.Y.Z.zip`**.
 
    :::warning Not the Source code archives
@@ -34,6 +33,12 @@ The plugin is not in the QGIS plugin repository yet, so it is installed from a z
    plugin from outside the plugin repository, confirm it.
 
 Once installed, **Plugins › spatial-orbatter** holds the editor and the plugin settings.
+
+:::note Upgrading from 0.4.1 or older
+The plugin's folder was renamed in 0.4.2, so QGIS installs it beside the old copy instead
+of replacing it. Uninstall the old one under **Plugins › Manage and Install Plugins ›
+Installed**, then restart QGIS. Scenarios and settings are not affected.
+:::
 The *ORBAT Mapper* toolbar appears under QGIS's own toolbars when the editor is opened.
 
 To update, install a newer zip the same way; it replaces the installed version. The plugin
@@ -74,21 +79,21 @@ path):
   <TabItem value="linux" label="Linux" default>
 
 ```bash
-ln -s "$PWD/plugin" ~/.local/share/QGIS/QGIS3/profiles/default/python/plugins/spatial-orbatter
+ln -s "$PWD/plugin" ~/.local/share/QGIS/QGIS3/profiles/default/python/plugins/spatial_orbatter
 ```
 
   </TabItem>
   <TabItem value="macos" label="macOS">
 
 ```bash
-ln -s "$PWD/plugin" ~/Library/Application\ Support/QGIS/QGIS3/profiles/default/python/plugins/spatial-orbatter
+ln -s "$PWD/plugin" ~/Library/Application\ Support/QGIS/QGIS3/profiles/default/python/plugins/spatial_orbatter
 ```
 
   </TabItem>
   <TabItem value="windows" label="Windows">
 
 ```powershell
-New-Item -ItemType Junction -Path "$env:APPDATA\QGIS\QGIS3\profiles\default\python\plugins\spatial-orbatter" -Value "$PWD\plugin"
+New-Item -ItemType Junction -Path "$env:APPDATA\QGIS\QGIS3\profiles\default\python\plugins\spatial_orbatter" -Value "$PWD\plugin"
 ```
 
   </TabItem>

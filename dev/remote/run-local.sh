@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 set -a; . ./.env; set +a
 profile=home/profiles/default
 mkdir -p "$profile/python/plugins" "$profile/QGIS" shots
-ln -sfn "$(cd ../../plugin && pwd)" "$profile/python/plugins/spatial-orbatter"
+ln -sfn "$(cd ../../plugin && pwd)" "$profile/python/plugins/spatial_orbatter"
 for ini in QGIS3.ini QGIS4.ini; do
     [ -f "$profile/QGIS/$ini" ] || cp QGIS3.ini "$profile/QGIS/$ini"
 done

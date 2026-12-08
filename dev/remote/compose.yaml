@@ -22,4 +22,4 @@ services:
       SPATIAL_ORBATTER_RC_DEV: "1"
     volumes:
       - ./home:/home/ubuntu
-      - ../../plugin:/home/ubuntu/.local/share/QGIS/QGIS3/profiles/default/python/plugins/spatial-orbatter
+      - ../../plugin:/home/ubuntu/.local/share/QGIS/QGIS3/profiles/default/python/plugins/spatial_orbatter

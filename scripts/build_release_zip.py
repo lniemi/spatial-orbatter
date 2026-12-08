@@ -24,7 +24,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(HERE)
 PLUGIN_DIR = os.path.join(REPO_ROOT, "plugin")
 
-PLUGIN_NAME = "spatial-orbatter"
+#: The folder inside the zip, which is the Python package QGIS imports: plugins.qgis.org
+#: takes only a valid identifier. The zip file keeps the project's hyphenated name.
+PLUGIN_NAME = "spatial_orbatter"
+ZIP_NAME = "spatial-orbatter"
 
 # Files/dirs excluded from the shipped plugin tree: dev-only scripts, tests, caches,
 # the empty submodule, and any locally built libs/ leftovers.
@@ -43,7 +46,7 @@ STAGE_IGNORE = shutil.ignore_patterns(
 
 
 def make_zip(stage_root: str, out_path: str) -> None:
-    """Zip ``stage_root`` so the archive root is the single ``spatial-orbatter/`` folder."""
+    """Zip ``stage_root`` so the archive root is the single ``spatial_orbatter/`` folder."""
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for root, _dirs, files in os.walk(stage_root):
             for fn in files:
@@ -88,7 +91,7 @@ def build_zip(version: str, out_dir: str) -> str:
                 raise SystemExit(f"ERROR: bundled JS missing from stage: resources/js/{bundle}")
 
         os.makedirs(out_dir, exist_ok=True)
-        asset = f"{PLUGIN_NAME}-{version}.zip"
+        asset = f"{ZIP_NAME}-{version}.zip"
         out_path = os.path.abspath(os.path.join(out_dir, asset))
         make_zip(stage_root, out_path)
         size_mb = os.path.getsize(out_path) / (1024 * 1024)

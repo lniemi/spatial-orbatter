@@ -77,7 +77,7 @@ python create_qgis_venv.py
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 pre-commit install --install-hooks
-cd plugin && python build_dev.py setup   # links the plugin into QGIS as 'spatial-orbatter'
+cd plugin && python build_dev.py setup   # links the plugin into QGIS as 'spatial_orbatter'
 ```
 
 Before marking a pull request ready:

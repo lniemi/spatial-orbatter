@@ -28,7 +28,7 @@ foreach ($qgis in Get-ChildItem 'C:\Program Files' -Directory -Filter 'QGIS *') 
         $profile_ = "$home_\profiles\default"
         Remove-Item $home_ -Recurse -Force -ErrorAction SilentlyContinue
         New-Item -ItemType Directory -Force "$profile_\python\plugins", "$profile_\QGIS" | Out-Null
-        cmd /c mklink /J "$profile_\python\plugins\spatial-orbatter" "$repo\plugin" | Out-Null
+        cmd /c mklink /J "$profile_\python\plugins\spatial_orbatter" "$repo\plugin" | Out-Null
         Copy-Item "$repo\dev\remote\QGIS3.ini" "$profile_\QGIS\QGIS3.ini"
         Copy-Item "$repo\dev\remote\QGIS3.ini" "$profile_\QGIS\QGIS4.ini"
         $env:RC_PORT = '8765'

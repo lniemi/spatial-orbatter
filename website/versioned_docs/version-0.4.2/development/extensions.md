@@ -14,7 +14,7 @@ import qgis.utils
 
 class MyAddOn:
     def initGui(self):
-        main = qgis.utils.plugins.get("spatial-orbatter")
+        main = qgis.utils.plugins.get("spatial_orbatter")
         if main is None or main.extensions.API_VERSION < 1:
             return
         self.main = main
@@ -36,7 +36,7 @@ class MyAddOn:
 | Remote-control method | `extensions.add_remote_method(name, handler)` | `handler(params)` joins the [remote-control API](dev-container) under the add-on's own prefix; a `ValueError` becomes the caller's error message |
 
 QGIS may load the add-on before this plugin. When `qgis.utils.plugins` has no
-`"spatial-orbatter"` yet, connect to `iface.initializationCompleted` and register then.
+`"spatial_orbatter"` yet, connect to `iface.initializationCompleted` and register then.
 
 `extensions.API_VERSION` goes up when one of these changes in a way an add-on has to
 follow. It is 1.

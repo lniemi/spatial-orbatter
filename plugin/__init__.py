@@ -1,6 +1,5 @@
 import os
 import sys
-import types
 
 # Adjust sys.path before any imports
 plugin_dir = os.path.dirname(__file__)
@@ -12,17 +11,11 @@ if libs_dir not in sys.path:
 # Create 'plugin' module alias pointing to this package
 # This allows internal imports like 'from plugin.core import ...' to work
 # regardless of the installed folder name. QGIS loads the plugin from its install
-# folder (e.g. 'spatial-orbatter'), so __name__ is that folder name, not 'plugin'.
-current_module_name = __name__  # e.g., 'spatial-orbatter' or 'plugin'
+# folder ('spatial_orbatter'), so __name__ is that folder name, not 'plugin'.
+current_module_name = __name__  # 'spatial_orbatter' or 'plugin'
 if current_module_name != "plugin" and "plugin" not in sys.modules:
     # Import this module as 'plugin' so internal imports work
     sys.modules["plugin"] = sys.modules[current_module_name]
-
-# Pre-create the spatial_orbatter module that layer actions `import` (plugin.py fills it in)
-if "spatial_orbatter" not in sys.modules:
-    spatial_orbatter = types.ModuleType("spatial_orbatter")
-    spatial_orbatter.__doc__ = "Dynamic module for QGIS plugin actions"
-    sys.modules["spatial_orbatter"] = spatial_orbatter
 
 from typing import TYPE_CHECKING
 

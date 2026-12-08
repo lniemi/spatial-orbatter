@@ -15,11 +15,11 @@ print(f"QGIS {Qgis.QGIS_VERSION}, Python {sys.version.split()[0]}")
 sys.path.insert(0, "/plugins")
 failed = {}
 try:
-    package = importlib.import_module("spatial-orbatter")
+    package = importlib.import_module("spatial_orbatter")
 except Exception as error:
-    failed["spatial-orbatter"] = f"{type(error).__name__}: {error}"
+    failed["spatial_orbatter"] = f"{type(error).__name__}: {error}"
 else:
-    for module in pkgutil.walk_packages(package.__path__, "spatial-orbatter."):
+    for module in pkgutil.walk_packages(package.__path__, "spatial_orbatter."):
         # Not the plugin: its tests, the submodule, and the build scripts (which run on import).
         if any(part in module.name for part in (".tests", "qgis_plugin_tools", ".build")):
             continue
