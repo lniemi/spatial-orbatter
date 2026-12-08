@@ -4,7 +4,7 @@
 This script sets up a development environment where code changes are immediately
 available in QGIS via Plugin Reloader, without needing to rebuild.
 
-The plugin always installs under the single canonical name `spatial-orbatter`
+The plugin always installs under the single canonical name `spatial_orbatter`
 (logo.svg). This script never modifies tracked files. If you need an isolated
 environment (e.g. to keep a stable install separate from a work-in-progress one),
 use a dedicated QGIS profile.
@@ -32,7 +32,7 @@ import sys
 PLUGIN_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # The plugin always installs under this single canonical name, regardless of branch.
-PLUGIN_NAME = "spatial-orbatter"
+PLUGIN_NAME = "spatial_orbatter"
 
 # QGIS plugin directory. QGIS 4 keeps its profiles in QGIS4 beside QGIS 3's QGIS3: the
 # one that exists is used, QGIS3 when both do, and QGIS_PROFILE_FOLDER names it outright.
@@ -223,7 +223,7 @@ Commands:
   link     Just create/update symlink
   status   Show current setup status
 
-The plugin always installs under the canonical name 'spatial-orbatter'.
+The plugin always installs under the canonical name 'spatial_orbatter'.
 This script never modifies tracked files.
 
 Examples:

@@ -46,7 +46,7 @@ qtqml='python3 -c "import PyQt5.QtQml" 2>/dev/null || python3 -c "import PyQt6.Q
         || apt-get install -y -qq --no-install-recommends python3-pyqt5.qtquick)) >/dev/null 2>&1'
 
 imports() {
-    docker run --rm -v "$here/../../plugin:/plugins/spatial-orbatter:ro" -v "$here:/remote:ro" \
+    docker run --rm -v "$here/../../plugin:/plugins/spatial_orbatter:ro" -v "$here:/remote:ro" \
         -e QT_QPA_PLATFORM=offscreen -e PYTHONDONTWRITEBYTECODE=1 "$1" \
         sh -c "$qtqml; python3 /remote/import_probe.py"
 }
@@ -66,7 +66,7 @@ smoke() {
         "$image" sh -c '
             profile=/tmp/home/profiles/default
             mkdir -p $profile/python/plugins $profile/QGIS
-            ln -s /plugin $profile/python/plugins/spatial-orbatter
+            ln -s /plugin $profile/python/plugins/spatial_orbatter
             cp /remote/QGIS3.ini $profile/QGIS/QGIS3.ini
             cp /remote/QGIS3.ini $profile/QGIS/QGIS4.ini
             '"$qtqml"'

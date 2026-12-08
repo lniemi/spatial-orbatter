@@ -2,12 +2,14 @@
 name=Spatial Orbatter
 description=ORBAT Mapper's scenario editor on a QGIS map: orders of battle, NATO APP-6 and MIL-STD-2525 symbols, control measures, a timeline and playback.
 about=Spatial Orbatter puts the scenario editor of ORBAT Mapper (orbat-mapper.app) inside QGIS. Build an order of battle, place its units with APP-6 or MIL-STD-2525 symbols, give them tracks and states over time, draw control measures and play the scenario back, with your own QGIS layers, projections and print layouts underneath. Scenarios are opened and saved in ORBAT Mapper's own file format, encrypted ones included, so a scenario moves between the web app and QGIS without conversion. It imports GeoJSON, GPX, KML and KMZ, MilX, CSV and XLSX, Spatial Illusions ORBATs and Order of Battle Generator files, and exports GeoJSON, KML and KMZ, CSV and XLSX and MilX. A local remote-control API lets other programs read and edit the open scenario. Symbols and control measures are drawn by milsymbol and ORBAT Mapper's control-measures library on Qt's own JavaScript engine, so there are no external dependencies: nothing is installed beside the plugin. Spatial Orbatter is an unofficial companion to ORBAT Mapper, not affiliated with or endorsed by its authors.
-version=0.4.1
+version=0.4.2
 qgisMinimumVersion=3.40
 qgisMaximumVersion=4.99
 author=lniemi
 email=leo@blackbirdgroup.fi
 changelog=
+    0.4.2
+    - fix!: the plugin's folder is spatial_orbatter, a valid Python name, as the QGIS plugin repository requires; uninstall an older copy after upgrading
     0.4.1
     - feat: the plugin is no longer marked experimental
     0.4.0

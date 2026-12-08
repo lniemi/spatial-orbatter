@@ -147,6 +147,7 @@ class Plugin:
 
         extensions.menuChanged.connect(self._show_extension_entries)
         self._show_extension_entries()
+        self._warn_of_older_copy()
 
         trace_return("initGui")
 
@@ -182,6 +183,20 @@ class Plugin:
             self.record_action.blockSignals(True)
             self.record_action.setChecked(recording)
             self.record_action.blockSignals(False)
+
+    def _warn_of_older_copy(self) -> None:
+        """Up to 0.4.1 the plugin's folder was "spatial-orbatter"; QGIS takes the renamed
+        one for another plugin and would run both, each with its own editor."""
+        import qgis.utils
+
+        if "spatial-orbatter" in qgis.utils.available_plugins:
+            iface.messageBar().pushMessage(
+                "spatial-orbatter",
+                "An older copy of Spatial Orbatter is installed beside this one. Uninstall the one "
+                "numbered 0.4.1 or lower in Plugins › Manage and Install Plugins, then restart QGIS.",
+                level=Qgis.Warning,
+                duration=0,
+            )
 
     @property
     def extensions(self):
