@@ -13,6 +13,6 @@ fi
 
 # Created here, as you, so Docker does not create them as root for the mounts.
 profile=home/.local/share/QGIS/QGIS3/profiles/default
-mkdir -p "$profile/python/plugins/spatial-orbatter" "$profile/QGIS" home/.config/openbox shots
+mkdir -p "$profile/python/plugins/spatial_orbatter" "$profile/QGIS" home/.config/openbox shots
 [ -f "$profile/QGIS/QGIS3.ini" ] || cp QGIS3.ini "$profile/QGIS/QGIS3.ini"
 cp openbox-rc.xml home/.config/openbox/rc.xml

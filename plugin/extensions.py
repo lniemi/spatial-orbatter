@@ -1,9 +1,9 @@
 """Extension points: what another QGIS plugin may add to this one.
 
 An add-on is an ordinary QGIS plugin. In its ``initGui`` it takes this plugin from
-``qgis.utils.plugins["spatial-orbatter"]`` and registers on its ``extensions``::
+``qgis.utils.plugins["spatial_orbatter"]`` and registers on its ``extensions``::
 
-    main = qgis.utils.plugins["spatial-orbatter"]
+    main = qgis.utils.plugins["spatial_orbatter"]
     entry = main.extensions.add_menu_entry("Open from my server…", open_dialog)
     main.extensions.add_request_headers(
         headers_for
