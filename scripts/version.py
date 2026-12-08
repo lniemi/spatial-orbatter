@@ -3,14 +3,14 @@
 
 A release is tagged ``vX.Y.Z`` on master and its number is written into
 ``plugin/metadata.txt`` beforehand by ``scripts/prepare_release.py``. A normal release
-raises the minor number, a big one the major. Builds from develop between releases are
+raises the minor number, a big one the major, a small fix the patch number. Builds from develop between releases are
 numbered ``X.Y.N``: X.Y from the latest release tag, N its patch number plus the count of
 commits merged into develop since that release (one per pull request), so a build never
 shares a number with the release it follows. Nothing but the tags is needed to
 work these out, so no workflow ever commits a version.
 
     python scripts/version.py dev            # number of a develop build at HEAD
-    python scripts/version.py next [--major] # number the next release gets
+    python scripts/version.py next [--major|--patch] # number the next release gets
     python scripts/version.py check-release  # metadata.txt's number, if it may follow the latest tag
     python scripts/version.py changelog      # metadata.txt's changelog entry for its version
 """
@@ -58,12 +58,14 @@ def latest_release() -> tuple[Version, str] | None:
     return max(releases) if releases else None
 
 
-def next_release(major: bool = False) -> Version:
+def next_release(major: bool = False, patch: bool = False) -> Version:
     latest = latest_release()
     if latest is None:
         raise VersionError("there is no vX.Y.Z tag yet; tag the first release by hand")
-    (x, y, _z), _tag = latest
-    return (x + 1, 0, 0) if major else (x, y + 1, 0)
+    (x, y, z), _tag = latest
+    if major:
+        return (x + 1, 0, 0)
+    return (x, y, z + 1) if patch else (x, y + 1, 0)
 
 
 def dev_build(ref: str = "HEAD") -> Version:
@@ -97,7 +99,7 @@ def metadata_version() -> str:
 
 
 def check_release() -> Version:
-    """metadata.txt's number, if it is one of the two that may follow the latest tag."""
+    """metadata.txt's number, if it is one of the three that may follow the latest tag."""
     written = metadata_version()
     latest = latest_release()
     try:
@@ -109,13 +111,14 @@ def check_release() -> Version:
         ) from None
     if latest is None:
         return version
-    (x, y, _z), tag = latest
-    allowed = [(x, y + 1, 0), (x + 1, 0, 0)]
+    (x, y, z), tag = latest
+    allowed = [(x, y + 1, 0), (x + 1, 0, 0), (x, y, z + 1)]
     if version not in allowed:
         raise VersionError(
             f"plugin/metadata.txt says version={written}, but after {tag} a release must be "
-            f"{text(allowed[0])} (normal) or {text(allowed[1])} (big). A merge into master is a "
-            "release: run scripts/prepare_release.py on develop first (with --major for a big one)."
+            f"{text(allowed[0])} (normal), {text(allowed[1])} (big) or {text(allowed[2])} (a fix). A merge "
+            "into master is a release: run scripts/prepare_release.py on develop first "
+            "(with --major for a big one, --patch for a fix)."
         )
     return version
 
@@ -144,6 +147,7 @@ def main() -> int:
     dev.add_argument("--ref", default="HEAD")
     following = commands.add_parser("next", help="number the next release gets")
     following.add_argument("--major", action="store_true")
+    following.add_argument("--patch", action="store_true")
     commands.add_parser("check-release", help="metadata.txt's number, if it may follow the latest tag")
     log = commands.add_parser("changelog", help="metadata.txt's changelog entry")
     log.add_argument("version", nargs="?")
@@ -153,7 +157,7 @@ def main() -> int:
         if args.command == "dev":
             print(text(dev_build(args.ref)))
         elif args.command == "next":
-            print(text(next_release(args.major)))
+            print(text(next_release(args.major, args.patch)))
         elif args.command == "check-release":
             print(text(check_release()))
         elif args.command == "changelog":
