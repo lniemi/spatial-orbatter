@@ -1,0 +1,29 @@
+# Windows 11 in a virtual machine (KVM inside a container, dockur/windows), for testing the
+# plugin on Windows from a Linux machine. Run ./setup.sh once, then `docker compose up -d`.
+# See README.md.
+services:
+  windows:
+    image: dockurr/windows
+    container_name: spatial-orbatter-windows
+    environment:
+      VERSION: "11"
+      RAM_SIZE: "8G"
+      CPU_CORES: "6"
+      DISK_SIZE: "64G"
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    # On this machine only: the desktop in a browser, remote desktop, and SSH.
+    ports:
+      - 127.0.0.1:8006:8006
+      - 127.0.0.1:3389:3389/tcp
+      - 127.0.0.1:2222:22
+    volumes:
+      # The virtual disk and the downloaded Windows image: about 40 GB.
+      - ./storage:/storage
+      # Copied to C:\OEM during installation; install.bat there runs once, at the end.
+      - ./oem:/oem
+    restart: "no"
+    stop_grace_period: 2m

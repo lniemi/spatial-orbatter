@@ -1,0 +1,349 @@
+/* The values and the reasons for them are in website/DESIGN.md. In short: the page is the
+   map's land colour, rules are its water colour, cyan is APP-6's friend fill (the logo),
+   and one grotesque is used at two widths. */
+@import '@fontsource-variable/archivo/standard.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+
+:root {
+  --so-paper: #f2f3f0;
+  --so-surface: #ffffff;
+  --so-wash: #e6e9e7;
+  --so-rule: #c2c8ca;
+  --so-ink: #10181c;
+  --so-ink-2: #46535a;
+  --so-friend: #80e0ff;
+  --so-friend-ink: #00627f;
+  --so-friend-wash: rgba(128, 224, 255, 0.42);
+  --so-hostile: #ff8080;
+
+  --so-display: 'Archivo Variable', 'Arial Narrow', system-ui, sans-serif;
+  --so-text: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --so-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --ifm-color-primary: #00627f;
+  --ifm-color-primary-dark: #005872;
+  --ifm-color-primary-darker: #00536c;
+  --ifm-color-primary-darkest: #004559;
+  --ifm-color-primary-light: #006c8c;
+  --ifm-color-primary-lighter: #007192;
+  --ifm-color-primary-lightest: #0080a5;
+
+  --ifm-background-color: var(--so-paper);
+  --ifm-background-surface-color: var(--so-paper);
+  --ifm-font-color-base: var(--so-ink);
+  --ifm-font-family-base: var(--so-text);
+  --ifm-font-family-monospace: var(--so-mono);
+  --ifm-heading-font-family: var(--so-display);
+  --ifm-heading-font-weight: 750;
+  --ifm-font-size-base: 106.25%;
+  --ifm-line-height-base: 1.6;
+  --ifm-code-font-size: 88%;
+  --ifm-code-background: var(--so-wash);
+  --ifm-code-border-radius: 2px;
+  --ifm-pre-background: var(--so-surface);
+  --ifm-global-radius: 2px;
+  --ifm-global-shadow-lw: none;
+  --ifm-global-shadow-md: none;
+  --ifm-global-shadow-tl: none;
+  --ifm-navbar-background-color: var(--so-paper);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-height: 3.5rem;
+  --ifm-toc-border-color: var(--so-rule);
+  --ifm-table-border-color: var(--so-rule);
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-head-background: transparent;
+  --ifm-table-head-color: var(--so-ink-2);
+  --ifm-table-cell-padding: 0.6rem 0.75rem;
+  --ifm-hr-background-color: var(--so-rule);
+  --ifm-menu-color: var(--so-ink);
+  --ifm-menu-color-active: var(--so-ink);
+  --ifm-menu-color-background-active: var(--so-friend-wash);
+  --ifm-menu-color-background-hover: var(--so-wash);
+  --ifm-footer-background-color: #0c1113;
+  --ifm-footer-color: #c9d2d6;
+  --ifm-footer-link-color: #e6ecee;
+  --ifm-footer-title-color: #9fadb3;
+  --ifm-breadcrumb-item-background-active: transparent;
+  --ifm-breadcrumb-color-active: var(--so-ink-2);
+  --docusaurus-highlighted-code-line-bg: rgba(128, 224, 255, 0.28);
+}
+
+[data-theme='dark'] {
+  --so-paper: #0c1113;
+  --so-surface: #141b1f;
+  --so-wash: #1b2428;
+  --so-rule: #2c383e;
+  --so-ink: #e6ecee;
+  --so-ink-2: #9fadb3;
+  --so-friend-ink: #80e0ff;
+  --so-friend-wash: rgba(128, 224, 255, 0.16);
+
+  --ifm-color-primary: #80e0ff;
+  --ifm-color-primary-dark: #5dd8ff;
+  --ifm-color-primary-darker: #4bd4ff;
+  --ifm-color-primary-darkest: #15c8ff;
+  --ifm-color-primary-light: #a3e8ff;
+  --ifm-color-primary-lighter: #b5ecff;
+  --ifm-color-primary-lightest: #ebfaff;
+  --ifm-background-color: var(--so-paper);
+  --ifm-background-surface-color: var(--so-paper);
+  --ifm-footer-background-color: #07090a;
+  --docusaurus-highlighted-code-line-bg: rgba(128, 224, 255, 0.14);
+}
+
+/* Headings: the same family, narrower and heavier. */
+h1 {
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: 2.75rem;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+h2,
+.markdown > h2 {
+  font-stretch: 82%;
+  font-weight: 750;
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+h3,
+.markdown > h3 {
+  font-stretch: 100%;
+  font-weight: 650;
+  font-size: 1.2rem;
+}
+
+.markdown > h2 {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--so-rule);
+}
+
+/* The text column stays a readable width however wide the window is. */
+.theme-doc-markdown > p,
+.theme-doc-markdown > ul,
+.theme-doc-markdown > ol {
+  max-width: 46rem;
+}
+
+a {
+  text-underline-offset: 0.18em;
+}
+
+.markdown a:not(.hash-link) {
+  text-decoration: underline;
+  text-decoration-color: var(--so-rule);
+  text-decoration-thickness: 1px;
+}
+
+.markdown a:not(.hash-link):hover {
+  text-decoration-color: currentColor;
+}
+
+/* Navbar: paper, a rule under it, the name set like a sheet title. */
+.navbar {
+  border-bottom: 1px solid var(--so-rule);
+}
+
+.navbar__title {
+  font-family: var(--so-display);
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: 0.01em;
+}
+
+.navbar__link {
+  font-weight: 500;
+}
+
+.navbar__link--active {
+  color: var(--so-ink);
+  box-shadow: inset 0 -3px 0 var(--so-friend);
+}
+
+/* Sidebar: the active page is a filled row. */
+.theme-doc-sidebar-container {
+  border-right: 1px solid var(--so-rule) !important;
+}
+
+.menu {
+  font-size: 0.95rem;
+}
+
+.menu__link {
+  border-radius: 2px;
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  font-weight: 650;
+}
+
+.menu__list-item-collapsible .menu__link--sublist {
+  font-weight: 600;
+}
+
+.table-of-contents {
+  font-size: 0.85rem;
+}
+
+.table-of-contents__link--active {
+  color: var(--so-ink);
+  font-weight: 650;
+}
+
+/* Tables read as a map legend: rules between rows, nothing else. */
+.markdown table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.markdown table thead tr {
+  border-bottom: 2px solid var(--so-ink);
+}
+
+.markdown table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.markdown table th,
+.markdown table td {
+  border-left: 0;
+  border-right: 0;
+  vertical-align: top;
+}
+
+/* Wide tables (the remote-control methods) scroll inside their own box on a phone. */
+@media (max-width: 996px) {
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* Code. */
+code {
+  border: 0;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.3em;
+}
+
+.theme-code-block {
+  border: 1px solid var(--so-rule);
+  box-shadow: none !important;
+}
+
+kbd {
+  font-family: var(--so-mono);
+  border-radius: 2px;
+  box-shadow: none;
+  border: 1px solid var(--so-rule);
+  background: var(--so-surface);
+  color: var(--so-ink);
+}
+
+/* Admonitions: a wash and a title, no coloured edge. */
+.theme-admonition {
+  border: 0;
+  border-radius: 2px;
+  background: var(--so-wash);
+  color: var(--so-ink);
+  box-shadow: none;
+}
+
+.theme-admonition [class*='admonitionHeading'] {
+  font-family: var(--so-mono);
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  color: var(--so-ink-2);
+}
+
+.theme-admonition a {
+  color: var(--so-friend-ink);
+}
+
+/* Plain markdown images keep a frame too. */
+.markdown img {
+  max-width: 100%;
+  border: 1px solid var(--so-rule);
+  border-radius: 0;
+}
+
+/* Tabs, pagination, the version banner. */
+.tabs__item {
+  border-radius: 0;
+  font-weight: 500;
+}
+
+.tabs__item--active {
+  border-bottom-color: var(--so-ink);
+  color: var(--so-ink);
+}
+
+.pagination-nav__link {
+  border: 1px solid var(--so-rule);
+  border-radius: 2px;
+}
+
+.pagination-nav__link:hover {
+  border-color: var(--so-ink);
+}
+
+.pagination-nav__label {
+  font-family: var(--so-display);
+  font-stretch: 82%;
+  font-weight: 750;
+  font-size: 1.15rem;
+}
+
+.theme-doc-version-banner {
+  border: 0;
+  border-radius: 2px;
+  background: var(--so-wash);
+  color: var(--so-ink);
+  font-size: 0.9rem;
+}
+
+.footer,
+.footer--dark {
+  --ifm-footer-background-color: #0c1113;
+  font-size: 0.9rem;
+}
+
+[data-theme='dark'] .footer--dark {
+  --ifm-footer-background-color: #07090a;
+  border-top: 1px solid var(--so-rule);
+}
+
+.footer__title {
+  font-family: var(--so-mono);
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+.footer__bottom {
+  text-align: left;
+}
+
+.footer__copyright {
+  font-family: var(--so-mono);
+  font-size: 0.8rem;
+  color: #9fadb3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

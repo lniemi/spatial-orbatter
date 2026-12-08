@@ -1,0 +1,19 @@
+# Debugging
+debugpy
+
+# Dependency maintenance
+pip-tools
+
+# Testing
+pytest
+pytest-cov
+pytest-qgis
+pytest-qt
+
+# Linting and formatting
+pre-commit
+mypy
+ruff
+
+# Stubs
+PyQt5-stubs

@@ -1,0 +1,20 @@
+spatial-orbatter/i18n
+venv/
+.venv/
+start_ide.bat
+.vscode
+*/.pytest_cache
+__pycache__
+node_modules
+.mypy_cache
+plugin/libs/*
+!plugin/libs/.gitkeep
+
+# this is only to make tree generation work
+plugin/.gitignore
+
+website/build/
+website/.docusaurus/
+
+# drafts
+drafts/

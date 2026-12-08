@@ -1,0 +1,111 @@
+[tool.pytest.ini_options]
+addopts = "-v"
+# Only collect the plugin's own tests; the qgis_plugin_tools submodule ships
+# its own test suite that we don't run here.
+testpaths = ["plugin/tests"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
+
+[tool.coverage.report]
+omit = ["plugin/qgis_plugin_tools/*"]
+
+[tool.ruff]
+target-version = "py39"
+extend = "ruff_defaults.toml"
+
+
+exclude = ["plugin/qgis_plugin_tools"]
+
+[tool.ruff.lint]
+
+unfixable = [
+    "F401", # unused imports
+    "F841", # unused variables
+]
+
+# Curated baseline: relax opinionated/legacy rules that don't suit a QGIS/Qt
+# plugin so the existing code passes. Correctness rules (e.g. F821 undefined
+# names) stay enabled. Tighten incrementally over time.
+extend-ignore = [
+    # Type-annotation modernization — large churn, not correctness; revisit later.
+    "UP006",   # non-PEP585 annotation (List -> list)
+    "UP007",   # non-PEP604 annotation (Optional[x] -> x | None)
+    "UP035",   # deprecated typing import
+    "UP037",   # quoted annotation
+    "FA100",   # missing from __future__ import annotations
+    "FA102",   # future-required type annotation
+    "TC003",   # typing-only standard-library import
+    "TID252",  # relative imports (intentional with the module-alias system)
+    "SIM101",  # duplicate isinstance call
+    "PLR1722", # use sys.exit() instead of exit()
+    "E402",    # module import not at top (needed in __init__.py sys.path setup)
+    "E501",    # line too long
+    "E712",    # comparison to True/False
+    "E722",    # bare except
+    "T201",    # print() — used throughout for debug/build output
+    "BLE001",  # blind except Exception
+    "S101",    # assert
+    "S102",    # exec
+    "S110",    # try-except-pass
+    "S112",    # try-except-continue
+    "S306",    # mktemp
+    "S310",    # url open
+    "S314",    # xml ElementTree
+    "S324",    # insecure hash (md5 used for cache keys, not security)
+    "S607",    # start process with partial path
+    "S608",    # hardcoded SQL expression
+    "PLR2004", # magic value comparison
+    "SLF001",  # private member access
+    "ARG001",  # unused function argument (Qt slots)
+    "ARG002",  # unused method argument (Qt slots)
+    "ARG004",  # unused static method argument
+    "N802",    # function name should be lowercase (Qt overrides)
+    "N803",    # argument name should be lowercase
+    "N806",    # variable in function should be lowercase
+    "N815",    # mixedCase class variable (Qt)
+    "FBT001",  # boolean positional arg in function definition
+    "FBT002",  # boolean default positional arg
+    "TRY002",  # raise vanilla class
+    "TRY003",  # long message in raise
+    "TRY300",  # consider else
+    "TRY301",  # raise within try
+    "DTZ005",  # datetime.now without tz
+    "RUF001",  # ambiguous unicode in string
+    "RUF005",  # collection literal concatenation
+    "RUF012",  # mutable class default
+    "RUF013",  # implicit Optional
+    "SIM102",  # collapsible if
+    "SIM103",  # needless bool
+    "SIM105",  # suppressible exception
+    "SIM108",  # if-else instead of ternary
+    "SIM110",  # reimplemented builtin
+    "SIM115",  # open without context handler
+    "SIM118",  # in dict.keys()
+    "PLW0602", # global not assigned
+    "PLW0603", # global statement
+    "PLW2901", # redefined loop name
+    "PERF102", # incorrect dict iterator
+    "PERF401", # manual list comprehension
+    "EM101",   # raw string in exception
+    "EM102",   # f-string in exception
+    "EXE001",  # shebang not executable
+    "B007",    # unused loop control variable
+    "B023",    # function uses loop variable
+    "B904",    # raise without from inside except
+    "B905",    # zip without explicit strict
+    "C416",    # unnecessary comprehension
+    "PT011",   # pytest.raises too broad
+    "RET504",  # unnecessary assignment before return
+    "PLR1714", # repeated equality comparison
+    "F401",    # unused import (kept; many are QGIS side-effect/re-export imports)
+    "F841",    # unused local variable
+]
+
+[[tool.mypy.overrides]]
+module = "plugin.qgis_plugin_tools.*"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = ["qgis.*", "osgeo.*"]
+ignore_missing_imports = true

@@ -1,0 +1,36 @@
+[general]
+name=Spatial Orbatter
+description=ORBAT Mapper's scenario editor on a QGIS map: orders of battle, NATO APP-6 and MIL-STD-2525 symbols, control measures, a timeline and playback.
+about=Spatial Orbatter puts the scenario editor of ORBAT Mapper (orbat-mapper.app) inside QGIS. Build an order of battle, place its units with APP-6 or MIL-STD-2525 symbols, give them tracks and states over time, draw control measures and play the scenario back, with your own QGIS layers, projections and print layouts underneath. Scenarios are opened and saved in ORBAT Mapper's own file format, encrypted ones included, so a scenario moves between the web app and QGIS without conversion. It imports GeoJSON, GPX, KML and KMZ, MilX, CSV and XLSX, Spatial Illusions ORBATs and Order of Battle Generator files, and exports GeoJSON, KML and KMZ, CSV and XLSX and MilX. A local remote-control API lets other programs read and edit the open scenario. Symbols and control measures are drawn by milsymbol and ORBAT Mapper's control-measures library on Qt's own JavaScript engine, so there are no external dependencies: nothing is installed beside the plugin. Spatial Orbatter is an unofficial companion to ORBAT Mapper, not affiliated with or endorsed by its authors.
+version=0.4.0
+qgisMinimumVersion=3.40
+qgisMaximumVersion=4.99
+author=lniemi
+email=leo@blackbirdgroup.fi
+changelog=
+    0.4.0
+    - fix(settings): a settings key is no longer mistaken for a stored password by security scanners
+    0.3.1
+    - docs(site): the Narvik 1940 film on the landing page
+    - refactor!: remove the legacy symbol layer tools
+    - fix(symbols): translucent outlines draw light, not black, in the symbol picker
+    0.3.0
+    - ci: two-tier CI, dev builds from develop, versioned docs and automatic releases
+    - docs: zip installation, a README for the plugin as it is, no name in the footer
+    - docs: name the plugin zip to download, not GitHub's source archives
+    - feat(editor): QGIS 4 support, smooth playback, recovery drafts, ORBAT Mapper 1.35 features
+    - test(dev): QGIS version matrix in containers and a Windows test machine
+    - docs: third-party notices, unofficial-companion wording, project email
+    - feat(editor): extension points for add-on plugins
+    - feat(ui): one toolbar icon, plain performance text in the docs
+    - docs: README for a public repository, tidier tree symbols, fewer instruction files
+    - fix(recorder): no crash on Ubuntu 24.04; leftovers from the first version cleared out
+    - chore: listing metadata for the QGIS plugin repository, licence and README in the zip
+tags=military,orbat,order of battle,nato,app-6,app-6d,mil-std-2525,symbology,tactical,tactical graphics,control measures,scenario,timeline,temporal,animation,kml,geojson,wargaming
+repository=https://github.com/lniemi/spatial-orbatter
+tracker=https://github.com/lniemi/spatial-orbatter/issues
+homepage=https://lniemi.github.io/spatial-orbatter/
+icon=resources/icons/logo.png
+category=Plugins
+experimental=True
+deprecated=False

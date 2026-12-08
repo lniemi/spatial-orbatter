@@ -1,0 +1,45 @@
+name: Release
+
+# A merge into master is a release. The version in plugin/metadata.txt, written on
+# develop by scripts/prepare_release.py, must be the next minor or the next major after
+# the latest tag; then the merge commit is tagged vX.Y.Z and the GitHub release published
+# with the plugin zip and the changelog entry. See CONTRIBUTING.md, "Versions and releases".
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: version
+        name: Check the version in plugin/metadata.txt
+        run: echo "version=$(python3 scripts/version.py check-release)" >> "$GITHUB_OUTPUT"
+      - run: python3 scripts/build_release_zip.py --version "${{ steps.version.outputs.version }}" --out dist
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 scripts/version.py changelog "$VERSION" > notes.md
+          cat >> notes.md <<EOF
+
+          **To install**, download **spatial-orbatter-$VERSION.zip** below under *Assets*, not the
+          *Source code* archives GitHub adds to every release (they hold the whole repository, and
+          QGIS cannot install them). Then in QGIS choose **Plugins › Manage and Install Plugins ›
+          Install from ZIP**.
+          EOF
+          gh release create "v$VERSION" dist/*.zip --latest \
+            --target "$GITHUB_SHA" --title "Spatial Orbatter $VERSION" --notes-file notes.md

@@ -1,0 +1,25 @@
+# Development QGIS for a headless machine. Run ./setup.sh once, then
+# `docker compose up -d --build`. See README.md.
+services:
+  qgis:
+    build: .
+    image: spatial-orbatter-qgis-remote
+    # Host networking so noVNC, VNC and the remote-control API bind to the
+    # host's 127.0.0.1 and nothing is published on the LAN.
+    network_mode: host
+    user: "${HOST_UID}:${HOST_GID}"
+    # Lets gdb attach to QGIS for backtraces when it stalls.
+    cap_add:
+      - SYS_PTRACE
+    environment:
+      HOME: /home/ubuntu
+      # The plugin folder is a bind mount of the working tree; keep it free of
+      # __pycache__ written by the container.
+      PYTHONDONTWRITEBYTECODE: "1"
+      NOVNC_PORT: "${NOVNC_PORT}"
+      SPATIAL_ORBATTER_RC_PORT: "${RC_PORT}"
+      SPATIAL_ORBATTER_RC_TOKEN: "${RC_TOKEN}"
+      SPATIAL_ORBATTER_RC_DEV: "1"
+    volumes:
+      - ./home:/home/ubuntu
+      - ../../plugin:/home/ubuntu/.local/share/QGIS/QGIS3/profiles/default/python/plugins/spatial-orbatter

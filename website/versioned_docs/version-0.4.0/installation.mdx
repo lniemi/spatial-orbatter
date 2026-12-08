@@ -1,0 +1,97 @@
+---
+title: Installation
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Installation
+
+Spatial Orbatter runs on QGIS 3 (Qt 5) and QGIS 4 (Qt 6). It has been tested on QGIS
+3.40.8 (Bratislava) and newer 3.x releases and on QGIS 4.2. The newest editor work on the
+development branch has so far been exercised on QGIS 4.2 only. The plugin needs nothing
+else: the JavaScript libraries it uses run on the Qt engine that ships inside QGIS.
+
+## From a zip file
+
+The plugin is not in the QGIS plugin repository yet, so it is installed from a zip file:
+
+1. On the repository's [Releases page](https://github.com/lniemi/spatial-orbatter/releases),
+   pick a numbered release for normal use, or the **Development build** to try what is
+   coming: it is rebuilt after every change merged into `develop`, and has passed the quick
+   tests but not the full test matrix a release goes through. The repository is private
+   for now, so this needs a GitHub account with access to it.
+2. Under the release's **Assets**, download **`spatial-orbatter-X.Y.Z.zip`**.
+
+   :::warning Not the Source code archives
+   GitHub lists *Source code (zip)* and *Source code (tar.gz)* under every release. They hold
+   the whole repository, not the plugin, and QGIS cannot load them: it fails with
+   `No module named 'spatial-orbatter-dev/plugin'` or similar.
+   :::
+
+3. In QGIS open **Plugins › Manage and Install Plugins…** and choose **Install from ZIP**.
+4. Pick the downloaded file and click **Install Plugin**. If QGIS warns about installing a
+   plugin from outside the plugin repository, confirm it.
+
+Once installed, **Plugins › spatial-orbatter** holds the editor and the plugin settings.
+The *ORBAT Mapper* toolbar appears under QGIS's own toolbars when the editor is opened.
+
+To update, install a newer zip the same way; it replaces the installed version. The plugin
+manager does not update a plugin installed from a zip by itself.
+
+## From the repository
+
+For the latest development state, or to work on the plugin, clone the repository and
+link the `plugin` folder into your QGIS profile:
+
+```bash
+git clone --recurse-submodules https://github.com/lniemi/spatial-orbatter.git
+cd spatial-orbatter
+python create_qgis_venv.py
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cd plugin
+python build_dev.py setup
+```
+
+`build_dev.py setup` compiles Qt resources if there are any and creates a symbolic link
+(a junction on Windows) from your QGIS plugins folder to the checked-out `plugin` folder,
+so edits are live. QGIS 4 keeps its profile in `QGIS4` where QGIS 3 has `QGIS3`; the
+script picks the one that exists, `QGIS3` when both do, and the environment variable
+`QGIS_PROFILE_FOLDER` (`QGIS_PROFILE_FOLDER=QGIS4`) names it outright.
+`python build_dev.py status` shows whether the link exists and `python build_dev.py link`
+recreates it.
+
+:::tip Plugin Reloader
+Install the **Plugin Reloader** plugin from the plugin manager and reload
+*spatial-orbatter* after each change instead of restarting QGIS.
+:::
+
+If you would rather make the link by hand (on QGIS 4, write `QGIS4` for `QGIS3` in the
+path):
+
+<Tabs>
+  <TabItem value="linux" label="Linux" default>
+
+```bash
+ln -s "$PWD/plugin" ~/.local/share/QGIS/QGIS3/profiles/default/python/plugins/spatial-orbatter
+```
+
+  </TabItem>
+  <TabItem value="macos" label="macOS">
+
+```bash
+ln -s "$PWD/plugin" ~/Library/Application\ Support/QGIS/QGIS3/profiles/default/python/plugins/spatial-orbatter
+```
+
+  </TabItem>
+  <TabItem value="windows" label="Windows">
+
+```powershell
+New-Item -ItemType Junction -Path "$env:APPDATA\QGIS\QGIS3\profiles\default\python\plugins\spatial-orbatter" -Value "$PWD\plugin"
+```
+
+  </TabItem>
+</Tabs>
+
+Then enable *Spatial Orbatter* in the plugin manager's **Installed** tab.

@@ -1,0 +1,75 @@
+.shot {
+  margin: 1.5rem 0 2rem;
+}
+
+.open {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  max-width: 100%;
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--so-friend-ink);
+  outline-offset: 3px;
+}
+
+.shot img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--so-rule);
+  border-radius: 0;
+}
+
+.shot figcaption {
+  margin-top: 0.5rem;
+  font-family: var(--so-mono);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--so-ink-2);
+}
+
+/* A crop shown at its own size reads like the panel it is; stretched it turns to mush. */
+.narrow {
+  max-width: 26rem;
+}
+
+.narrow figcaption {
+  max-width: 26rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 1.5rem;
+}
+
+.row .shot {
+  flex: 0 1 22rem;
+}
+
+.lightbox {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: 96vw;
+  max-height: 94vh;
+  cursor: zoom-out;
+}
+
+.lightbox::backdrop {
+  background: rgba(7, 9, 10, 0.88);
+}
+
+.lightbox img {
+  display: block;
+  max-width: 96vw;
+  max-height: 94vh;
+  width: auto;
+  height: auto;
+  border: 0;
+}

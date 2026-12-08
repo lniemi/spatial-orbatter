@@ -1,0 +1,261 @@
+/* The landing page's pieces. Values from website/DESIGN.md. */
+
+.hero {
+  margin: 1rem 0 5rem;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 2rem 4rem;
+  align-items: end;
+  margin-bottom: 2.5rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--so-display);
+  font-stretch: 68%;
+  font-weight: 800;
+  font-size: clamp(2.75rem, 6.2vw, 5.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.lead {
+  font-size: 1.12rem;
+  line-height: 1.55;
+}
+
+.lead p {
+  margin: 0 0 1.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.action {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--so-ink);
+  border-radius: 2px;
+  color: var(--so-ink);
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+.action:hover {
+  background: var(--so-ink);
+  color: var(--so-paper);
+}
+
+.primary {
+  background: var(--so-friend);
+  color: #10181c;
+}
+
+.primary:hover {
+  background: #10181c;
+  border-color: #10181c;
+  color: var(--so-friend);
+}
+
+[data-theme='dark'] .primary {
+  border-color: var(--so-friend);
+}
+
+/* The sheet: the recorded map with a neat line round it and the graticule in the margin. */
+.sheet {
+  margin: 0;
+}
+
+.frame {
+  position: relative;
+  margin: 0 0 1.75rem 2.75rem;
+  border: 1px solid var(--so-ink);
+  background: var(--so-wash);
+}
+
+.frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A film in the same frame, without the graticule's left margin. */
+.film {
+  margin: 0 0 5rem;
+}
+
+.film .frame,
+.film .margin {
+  margin-left: 0;
+}
+
+.player {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.tickX,
+.tickY {
+  position: absolute;
+  font-family: var(--so-mono);
+  font-size: 0.72rem;
+  line-height: 1;
+  color: var(--so-ink-2);
+  white-space: nowrap;
+}
+
+.tickX {
+  top: 100%;
+  padding-top: 0.7rem;
+  transform: translateX(-50%);
+}
+
+.tickX::before,
+.tickY::before {
+  content: '';
+  position: absolute;
+  background: var(--so-ink);
+}
+
+.tickX::before {
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 0.45rem;
+}
+
+.tickY {
+  right: 100%;
+  padding-right: 0.7rem;
+  transform: translateY(-50%);
+}
+
+.tickY::before {
+  right: 0;
+  top: 50%;
+  width: 0.45rem;
+  height: 1px;
+}
+
+.margin {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-left: 2.75rem;
+  font-family: var(--so-mono);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--so-ink-2);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.5rem;
+  margin: 2.5rem 0 0 2.75rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--so-rule);
+  list-style: none;
+  font-family: var(--so-mono);
+  font-size: 0.85rem;
+  color: var(--so-ink);
+}
+
+/* The tour: text beside what it describes, sides alternating. */
+.tour {
+  margin: 0 0 5rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 2rem 4rem;
+  align-items: start;
+  padding: 3.5rem 0;
+  border-top: 1px solid var(--so-rule);
+}
+
+.row:nth-child(even) {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+}
+
+.row:nth-child(even) .text {
+  order: 2;
+}
+
+.text h2 {
+  margin: 0 0 1rem;
+  font-stretch: 72%;
+  font-weight: 800;
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.text p {
+  margin: 0 0 1rem;
+}
+
+.shots figure {
+  margin: 0;
+}
+
+.shots figure + figure {
+  margin-top: 1.5rem;
+}
+
+.crops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.crops figure {
+  flex: 1 1 16rem;
+  max-width: 25rem;
+  margin: 0 !important;
+}
+
+@media (max-width: 996px) {
+  .head,
+  .row,
+  .row:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .row:nth-child(even) .text {
+    order: 0;
+  }
+
+  .row {
+    padding: 2.5rem 0;
+  }
+
+  /* No room for the latitudes beside the map on a phone; the longitudes stay. */
+  .frame,
+  .margin,
+  .facts {
+    margin-left: 0;
+  }
+
+  .tickY {
+    display: none;
+  }
+}

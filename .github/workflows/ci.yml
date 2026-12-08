@@ -1,0 +1,100 @@
+name: CI
+
+# Checks on every ready pull request into develop or master. Drafts run nothing, so push
+# to a draft as often as you like; marking it ready runs one check. See CONTRIBUTING.md,
+# "CI and Actions minutes".
+on:
+  pull_request:
+    branches: [develop, master]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+# A new push cancels the run still going for the previous one.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: What changed
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        name: Does the pull request touch anything the tests cover?
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # The documentation site, the development container and Markdown files need no tests.
+          if git diff --name-only "$BASE...$HEAD" | grep -qvE '^(website/|dev/)|\.md$'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "Only documentation changed; the tests are skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  code-style:
+    name: code-style
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+      - run: pip install pre-commit
+      - run: pre-commit run --all-files --show-diff-on-failure
+
+  # Quick tier on pull requests into develop (Linux, QGIS LTR); the full matrix (Linux and
+  # Windows, QGIS LTR and latest) on the release pull request into master, or on a develop
+  # pull request carrying the ci-full label.
+  tests:
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    uses: ./.github/workflows/tests.yml
+    with:
+      full: ${{ github.base_ref == 'master' || contains(github.event.pull_request.labels.*.name, 'ci-full') }}
+
+  # The one check branch protection requires for the tests: it passes when every test job
+  # passed or when there was nothing to test, so a documentation-only pull request is not
+  # left waiting for tests that never start.
+  tests-result:
+    name: Tests
+    needs: [changes, tests]
+    if: ${{ always() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          echo "What changed: $CHANGES, tests: $TESTS"
+          [ "$CHANGES" = success ] && { [ "$TESTS" = success ] || [ "$TESTS" = skipped ]; }
+
+  # A merge into master is a release: plugin/metadata.txt must already hold the next
+  # number, written by scripts/prepare_release.py on develop.
+  release-version:
+    name: Release version
+    if: ${{ !github.event.pull_request.draft && github.base_ref == 'master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/version.py check-release

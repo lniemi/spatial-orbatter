@@ -1,0 +1,70 @@
+name: Tests
+
+# The test jobs, called by CI and by the ci-full label. Windows minutes are billed double
+# and installing QGIS through Chocolatey takes a quarter of an hour, so the Windows jobs
+# and the latest QGIS run only when `full` is set.
+on:
+  workflow_call:
+    inputs:
+      full:
+        description: Also test against the latest QGIS and on Windows
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: linux (${{ matrix.qgis }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        qgis: ${{ fromJSON(inputs.full && '["ltr", "latest"]' || '["ltr"]') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - run: mkdir -p ~/.cache/pip
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ matrix.qgis }}-${{ hashFiles('requirements-dev.txt') }}
+      - name: Run the tests in qgis/qgis:${{ matrix.qgis }}
+        run: >
+          docker run --rm --volume "$PWD:/app" --volume "$HOME/.cache/pip:/root/.cache/pip"
+          -w /app -e QGIS_PLUGIN_IN_CI=1 qgis/qgis:${{ matrix.qgis }} sh -c
+          "(pip3 install --break-system-packages --ignore-installed -qr requirements-dev.txt || pip3 install -qr requirements-dev.txt)
+          && xvfb-run -s '+extension GLX -screen 0 1024x768x24' pytest -v"
+
+  windows:
+    name: windows (${{ matrix.qgis }})
+    if: ${{ inputs.full }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - qgis: ltr
+            package: qgis-ltr
+          - qgis: latest
+            package: qgis
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Install QGIS with Chocolatey
+        run: choco install ${{ matrix.package }} -y --no-progress
+      - name: Run the tests
+        shell: pwsh
+        run: |
+          $env:QGIS_PLUGIN_IN_CI=1
+          # python-qgis.bat for the latest QGIS, python-qgis-ltr.bat for the LTR.
+          $qgisBat = Get-ChildItem "C:\Program Files\QGIS *\bin\python-qgis*.bat" | Select-Object -Last 1
+          if (-not $qgisBat) { throw "Could not find a python-qgis*.bat launcher under C:\Program Files\QGIS *" }
+          Write-Host "QGIS launcher: $($qgisBat.FullName)"
+          & $qgisBat.FullName -m pip install -qr requirements-dev.txt
+          & $qgisBat.FullName -m pytest -v

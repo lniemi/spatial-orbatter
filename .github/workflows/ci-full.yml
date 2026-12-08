@@ -1,0 +1,22 @@
+name: Full tests
+
+# Adding the ci-full label to a pull request into develop runs the full test matrix on it
+# straight away. While the label stays, CI runs the full matrix on every later push too.
+on:
+  pull_request:
+    branches: [develop]
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-full-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    if: ${{ github.event.label.name == 'ci-full' && !github.event.pull_request.draft }}
+    uses: ./.github/workflows/tests.yml
+    with:
+      full: true

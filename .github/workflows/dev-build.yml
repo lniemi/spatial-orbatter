@@ -1,0 +1,47 @@
+name: Dev build
+
+# Every merge into develop replaces the rolling "dev" pre-release with a plugin zip for
+# testers, numbered X.Y.N: X.Y of the latest release, N the pull requests merged since.
+# It has passed the quick tier (Linux, QGIS LTR) only.
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dev-build
+  cancel-in-progress: true
+
+jobs:
+  dev-build:
+    name: Dev build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: version
+        run: echo "version=$(python3 scripts/version.py dev)" >> "$GITHUB_OUTPUT"
+      - run: python3 scripts/build_release_zip.py --version "${{ steps.version.outputs.version }}" --out dist
+      - name: Replace the dev pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cat > notes.md <<EOF
+          Development build $VERSION from \`develop\` at $GITHUB_SHA, for testers. It has passed
+          the quick tests (Linux, QGIS LTR) but not the full matrix a release goes through, so it
+          can be broken on Windows.
+
+          **To install**, download **spatial-orbatter-$VERSION.zip** below under *Assets*, not the
+          *Source code* archives GitHub adds to every release (they hold the whole repository, and
+          QGIS cannot install them). Then in QGIS choose **Plugins › Manage and Install Plugins ›
+          Install from ZIP**.
+          EOF
+          gh release delete dev --yes --cleanup-tag || true
+          gh release create dev dist/*.zip --prerelease --latest=false \
+            --target "$GITHUB_SHA" --title "Development build $VERSION" --notes-file notes.md

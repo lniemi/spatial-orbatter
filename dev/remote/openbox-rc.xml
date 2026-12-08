@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Openbox for the development display: QGIS's main window fills the screen,
+     dialogs keep their own size and title bar. -->
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <focus>
+    <focusNew>yes</focusNew>
+  </focus>
+  <placement>
+    <policy>Smart</policy>
+    <center>yes</center>
+  </placement>
+  <applications>
+    <application class="QGIS3" type="normal">
+      <maximized>yes</maximized>
+    </application>
+  </applications>
+</openbox_config>

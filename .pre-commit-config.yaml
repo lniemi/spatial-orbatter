@@ -1,0 +1,32 @@
+# See https://pre-commit.com for more information
+# See https://pre-commit.com/hooks.html for more hooks
+#
+# Install all hook types (incl. commit-msg) with:
+#   pre-commit install --install-hooks
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^plugin/qgis_plugin_tools/
+      - id: end-of-file-fixer
+        exclude: ^plugin/qgis_plugin_tools/
+      - id: check-yaml
+      - id: check-added-large-files
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.8
+    hooks:
+      # Run the linter.
+      - id: ruff
+      # Run the formatter.
+      - id: ruff-format
+  # Project-local hooks.
+  - repo: local
+    hooks:
+      # Enforce Conventional Commits.
+      - id: conventional-commit-msg
+        name: conventional commit message
+        entry: python scripts/check_commit_msg.py
+        language: system
+        stages: [commit-msg]
