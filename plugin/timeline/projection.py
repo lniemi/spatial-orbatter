@@ -36,6 +36,7 @@ every field.
 """
 
 import bisect
+import contextlib
 import math
 import re
 from datetime import datetime, timezone
@@ -104,10 +105,8 @@ def parse_time(value: Any) -> Optional[int]:
     text = value.strip()
     if not text:
         return None
-    try:
+    with contextlib.suppress(ValueError):
         return int(float(text))
-    except ValueError:
-        pass
     iso = text[:-1] + "+00:00" if text.endswith(("Z", "z")) else text
     match = _OFFSET_NO_COLON.match(iso)
     if match:

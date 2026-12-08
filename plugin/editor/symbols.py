@@ -618,7 +618,9 @@ def map_symbol_svg(sidc: str, options: dict, selected: bool) -> tuple[str, float
     size = options.get("size", MAP_SYMBOL_SIZE) * custom_map_scale()
     anchor = symbol.get("anchor") or [0.5, 0.5]
     color = options.get("fillColor")
-    key = hashlib.sha1(json.dumps([symbol["src"], size, anchor, selected, color]).encode()).hexdigest()
+    key = hashlib.sha1(
+        json.dumps([symbol["src"], size, anchor, selected, color]).encode(), usedforsecurity=False
+    ).hexdigest()
     hit = _svg_cache.get(key)
     if hit is None:
         canvas = _custom_canvas(_picture(symbol["src"]), size, anchor, selected, color)

@@ -13,7 +13,7 @@ from __future__ import annotations
 import io
 import math
 import re
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405 - expat: no external entities, expansion capped
 import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -302,7 +302,7 @@ def _xlsx_cell(element, shared: list[str]) -> Cell | None:
 
 
 def _xlsx_sheet(xml: bytes, shared: list[str]) -> Sheet:
-    root = ET.fromstring(xml)
+    root = ET.fromstring(xml)  # nosec B314
     sheet = Sheet()
     dimension = next((e for e in root.iter() if _local(e.tag) == "dimension"), None)
     data = next((e for e in root if _local(e.tag) == "sheetData"), None)
@@ -335,7 +335,7 @@ def _relations(archive: zipfile.ZipFile, path: str) -> dict[str, tuple[str, str]
     if rels_path not in archive.namelist():
         return {}
     result = {}
-    for rel in ET.fromstring(archive.read(rels_path)):
+    for rel in ET.fromstring(archive.read(rels_path)):  # nosec B314
         target = rel.get("Target", "")
         if target.startswith("/"):
             target = target[1:]
@@ -363,10 +363,10 @@ def read_xlsx(data: bytes) -> Workbook:
         shared: list[str] = []
         for kind, target in relations.values():
             if kind == "sharedStrings" and target in archive.namelist():
-                shared = [_string_item(item) for item in ET.fromstring(archive.read(target))]
+                shared = [_string_item(item) for item in ET.fromstring(archive.read(target))]  # nosec B314
         names: list[str] = []
         sheets: dict[str, Sheet] = {}
-        workbook = ET.fromstring(archive.read(office))
+        workbook = ET.fromstring(archive.read(office))  # nosec B314
         listed = next((e for e in workbook if _local(e.tag) == "sheets"), [])
         for entry in listed:
             rel_id = next((value for key, value in entry.attrib.items() if _local(key) == "id"), None)

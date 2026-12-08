@@ -9,18 +9,16 @@ a second. There is nothing to do, and nothing done, where the C library is not g
 
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import time
 
 
 def resident_mb() -> float | None:
-    try:
-        with open("/proc/self/status", encoding="ascii") as status:
-            for line in status:
-                if line.startswith("VmRSS"):
-                    return round(int(line.split()[1]) / 1024, 1)
-    except OSError:
-        pass
+    with contextlib.suppress(OSError), open("/proc/self/status", encoding="ascii") as status:
+        for line in status:
+            if line.startswith("VmRSS"):
+                return round(int(line.split()[1]) / 1024, 1)
     return None
 
 

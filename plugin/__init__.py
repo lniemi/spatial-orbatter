@@ -1,3 +1,4 @@
+import contextlib
 import os
 import sys
 
@@ -28,12 +29,10 @@ if TYPE_CHECKING:
 # normal "Install from ZIP" fail to load (ModuleNotFoundError: plugin.qgis_plugin_tools).
 debugger = os.environ.get("QGIS_PLUGIN_USE_DEBUGGER", "").lower()
 if debugger in {"debugpy", "ptvsd", "pydevd"}:
-    try:
+    with contextlib.suppress(Exception):
         from plugin.qgis_plugin_tools.infrastructure import debugging
 
         getattr(debugging, "setup_" + debugger)()
-    except Exception:
-        pass
 
 
 def classFactory(iface: "QgisInterface"):

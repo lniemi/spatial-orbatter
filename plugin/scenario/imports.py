@@ -17,7 +17,7 @@ import mimetypes
 import re
 import zipfile
 from typing import TYPE_CHECKING, Any
-from xml.dom import minidom
+from xml.dom import minidom  # nosec B408 - expat: no external entities, expansion capped
 from xml.parsers.expat import ExpatError
 
 from plugin.scenario.exports import _js_string
@@ -375,7 +375,7 @@ def kml_document(text: str) -> Any:
     """getKmlAsDom: the KML as a DOM, its elements named as written, as in a browser."""
     try:
         # Expat fetches no external entities and caps expansion, as for the other readers.
-        return minidom.parseString(text.encode("utf-8"))  # noqa: S318
+        return minidom.parseString(text.encode("utf-8"))  # noqa: S318  # nosec B318
     except ExpatError as error:
         raise ValueError(f"Could not parse KML: {error}") from error
 
