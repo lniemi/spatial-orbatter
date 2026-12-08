@@ -1,7 +1,7 @@
 name: Tests
 
 # The test jobs, called by CI and by the ci-full label. Windows minutes are billed double
-# and installing QGIS through Chocolatey takes a quarter of an hour, so the Windows jobs
+# and installing QGIS takes several minutes even with its installer cached, so the Windows jobs
 # and the latest QGIS run only when `full` is set.
 on:
   workflow_call:
@@ -47,17 +47,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - qgis: ltr
-            package: qgis-ltr
-          - qgis: latest
-            package: qgis
+        qgis: [ltr, latest]
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: true
-      - name: Install QGIS with Chocolatey
-        run: choco install ${{ matrix.package }} -y --no-progress
+      - id: installer
+        uses: ./.github/actions/qgis-windows-installer
+        with:
+          channel: ${{ matrix.qgis }}
+      - name: Install QGIS
+        shell: pwsh
+        env:
+          INSTALLER: ${{ steps.installer.outputs.path }}
+        run: |
+          $install = Start-Process msiexec.exe -ArgumentList '/i', "`"$env:INSTALLER`"", '/qn', '/norestart' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "msiexec exited with $($install.ExitCode)" }
       - name: Run the tests
         shell: pwsh
         run: |

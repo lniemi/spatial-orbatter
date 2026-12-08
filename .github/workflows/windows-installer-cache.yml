@@ -1,0 +1,32 @@
+name: Windows installer cache
+
+# A pull request can read caches made on develop but not those of other pull requests, so
+# the QGIS installers the Windows tests need are cached from here. A run that finds them
+# cached takes seconds; one after a new QGIS release downloads the new installer once.
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-installer-cache
+  cancel-in-progress: true
+
+jobs:
+  cache:
+    name: QGIS ${{ matrix.channel }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [ltr, latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/qgis-windows-installer
+        with:
+          channel: ${{ matrix.channel }}
+          fetch: "false"

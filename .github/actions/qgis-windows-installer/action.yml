@@ -1,0 +1,63 @@
+name: QGIS Windows installer
+description: >
+  The MSI of the current QGIS long-term or latest release, from the cache when it is there
+  and from download.qgis.org when it is not. Chocolatey's package lags behind the releases
+  and fails when QGIS replaces an installer; this asks QGIS itself which release is current.
+inputs:
+  channel:
+    description: ltr or latest
+    required: true
+  fetch:
+    description: >
+      "true" puts the installer on disk; "false" only makes sure the cache holds it
+    default: "true"
+outputs:
+  path:
+    description: Where the installer is
+    value: ${{ steps.find.outputs.path }}
+  name:
+    description: The installer's file name
+    value: ${{ steps.find.outputs.name }}
+runs:
+  using: composite
+  steps:
+    - id: find
+      name: Which installer is current?
+      shell: pwsh
+      env:
+        CHANNEL: ${{ inputs.channel }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        # version.txt and version-ltr.txt are what QGIS's own version check reads.
+        $file = if ($env:CHANNEL -eq 'ltr') { 'version-ltr.txt' } else { 'version.txt' }
+        $word = if ($env:CHANNEL -eq 'ltr') { 'LTR version' } else { 'released version' }
+        $text = (Invoke-WebRequest "https://version.qgis.org/$file" -UseBasicParsing).Content
+        if ($text -notmatch "$word of QGIS is (\d+\.\d+\.\d+)") { throw "No version in $file" }
+        $version = $Matches[1]
+        # A release's installer is rebuilt now and then: -1, -2, ... The highest is current.
+        $listing = (Invoke-WebRequest 'https://download.qgis.org/downloads/' -UseBasicParsing).Content
+        $builds = [regex]::Matches($listing, "QGIS-OSGeo4W-$([regex]::Escape($version))-(\d+)\.msi") |
+            ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object -Unique
+        if (-not $builds) { throw "No installer for QGIS $version at download.qgis.org" }
+        $name = "QGIS-OSGeo4W-$version-$($builds[-1]).msi"
+        "name=$name" >> $env:GITHUB_OUTPUT
+        "path=$env:RUNNER_TEMP\qgis-installer\$name" >> $env:GITHUB_OUTPUT
+        New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\qgis-installer" | Out-Null
+        Write-Host "QGIS $version ($env:CHANNEL): $name"
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}\qgis-installer
+        key: qgis-installer-${{ steps.find.outputs.name }}
+        lookup-only: ${{ inputs.fetch != 'true' }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      name: Download the installer
+      shell: pwsh
+      env:
+        NAME: ${{ steps.find.outputs.name }}
+        FILE: ${{ steps.find.outputs.path }}
+      run: |
+        curl.exe --location --fail --retry 10 --retry-all-errors --continue-at - --silent --show-error `
+            --output $env:FILE "https://download.qgis.org/downloads/$env:NAME"
+        if ($LASTEXITCODE -ne 0) { throw "Could not download $env:NAME" }
+        Write-Host "$([math]::Round((Get-Item $env:FILE).Length / 1MB)) MB"
