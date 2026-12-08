@@ -160,9 +160,7 @@ moving on the map.
 
 ## Status
 
-The plugin is marked experimental while the ORBAT Mapper port is completed, and it is not
-in the QGIS plugin repository yet; [Installation](installation.mdx) says how to install
-it from a zip. The editor follows ORBAT Mapper 1.35. The newest work on the development
+[Installation](installation.mdx) says how to install the plugin from a zip. The editor follows ORBAT Mapper 1.35. The newest work on the development
 branch has been run on QGIS 4.2 only.
 
 Still missing from the web app: the H3 hex grid, the grid edit mode, the ORBAT chart, the

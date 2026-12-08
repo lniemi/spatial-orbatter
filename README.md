@@ -90,8 +90,7 @@ own with `run-local.sh`, and `smoke.py`, an end-to-end run of the editor against
 Spatial Orbatter began as a small plugin for making NATO symbols and placing them on a
 QGIS map, and grew into a port of ORBAT Mapper's scenario editor.
 
-The plugin is experimental: it works, it is tested on the QGIS releases named above, and
-it will change. Bug reports and questions are welcome in the
+Bug reports and questions are welcome in the
 [issues](https://github.com/lniemi/spatial-orbatter/issues).
 
 ## Related projects
