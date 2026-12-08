@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from typing import Any
-from xml.dom import Node, minidom
+from xml.dom import Node, minidom  # nosec B408 - expat: no external entities, expansion capped
 from xml.parsers.expat import ExpatError
 
 #: textAmpMap for the attributes the import keeps, in its order.
@@ -19,7 +19,7 @@ REINFORCED = {"RD": "ReinforcedReduced", "R": "Reinforced", "D": "Reduced"}
 
 def _parse(text: str) -> Any:
     # Expat fetches no external entities and caps expansion, as for the other readers.
-    return minidom.parseString(text.encode("utf-8"))  # noqa: S318
+    return minidom.parseString(text.encode("utf-8"))  # noqa: S318  # nosec B318
 
 
 def _text(node: Any) -> str:

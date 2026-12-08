@@ -250,13 +250,11 @@ class Plugin:
             self.toolbar = None
 
         # Stop any workflow recording so the session folder gets its transcript
-        try:
+        with contextlib.suppress(Exception):
             recorder = get_activity_recorder()
             recorder.stateChanged.disconnect(self._sync_record_action)
             if recorder.recording:
                 recorder.stop()
-        except Exception:
-            pass
 
         # Close debug viewer if open
         if self.debug_viewer:

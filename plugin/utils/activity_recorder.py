@@ -38,6 +38,7 @@ singleton. While recording, Ctrl+Alt+N opens a prompt for a note from anywhere i
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import platform
@@ -176,27 +177,23 @@ def _describe_layer(layer: Optional[QgsMapLayer]) -> Optional[Dict[str, Any]]:
     if layer is None:
         return None
     info: Dict[str, Any] = {"name": layer.name(), "id": layer.id()}
-    try:
+    with contextlib.suppress(Exception):
         if isinstance(layer, QgsVectorLayer):
             info["geometry"] = QgsWkbTypes.geometryDisplayString(layer.geometryType())
             info["features"] = layer.featureCount()
             info["editable"] = layer.isEditable()
         else:
             info["kind"] = type(layer).__name__
-    except Exception:
-        pass
     return info
 
 
 def _plugin_version() -> str:
-    try:
+    with contextlib.suppress(Exception):
         meta = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "metadata.txt")
         with open(meta, encoding="utf-8") as fh:
             for line in fh:
                 if line.startswith("version="):
                     return line.split("=", 1)[1].strip()
-    except Exception:
-        pass
     return "unknown"
 
 
@@ -281,7 +278,7 @@ def describe_widget(widget: QWidget, pos: QPoint) -> Dict[str, Any]:
             break
         if QgsMapCanvas is not None and isinstance(target, QgsMapCanvas):
             desc["kind"] = "map_canvas"
-            try:
+            with contextlib.suppress(Exception):
                 vp_pos = widget.mapTo(target.viewport(), pos) if widget is not target.viewport() else pos
                 p = target.getCoordinateTransform().toMapCoordinates(vp_pos)
                 desc["map_xy"] = [round(p.x(), 6), round(p.y(), 6)]
@@ -289,8 +286,6 @@ def describe_widget(widget: QWidget, pos: QPoint) -> Dict[str, Any]:
                 desc["scale"] = round(target.scale(), 1)
                 tool = target.mapTool()
                 desc["map_tool"] = _describe_tool(tool)
-            except Exception:
-                pass
             break
         if isinstance(target, QMenu):
             action = target.actionAt(widget.mapTo(target, pos))
@@ -398,18 +393,14 @@ def _describe_tool(tool) -> Optional[Dict[str, Any]]:
     if tool is None:
         return None
     info: Dict[str, Any] = {"class": type(tool).__name__}
-    try:
+    with contextlib.suppress(Exception):
         name = tool.toolName()
         if name:
             info["name"] = _clean(name)
-    except Exception:
-        pass
-    try:
+    with contextlib.suppress(Exception):
         action = tool.action()
         if action is not None:
             info["action"] = action.objectName() or _clean(action.text())
-    except Exception:
-        pass
     return info
 
 
@@ -498,15 +489,12 @@ class ActivityRecorder(QObject, SignalRegistry):
         self._window_timer.stop()
         app = QApplication.instance()
         if app is not None:
-            try:
+            with contextlib.suppress((TypeError, RuntimeError)):
                 app.focusChanged.disconnect(self._on_focus_changed)
-            except (TypeError, RuntimeError):
-                pass
         for _widget, window in self._windows.values():
-            try:
+            # the window is gone
+            with contextlib.suppress(RuntimeError):
                 window.removeEventFilter(self)
-            except RuntimeError:  # the window is gone
-                pass
         self._windows.clear()
         self._extent_timer.stop()
         self._disconnect_all()
@@ -566,11 +554,10 @@ class ActivityRecorder(QObject, SignalRegistry):
                     shown[id(widget)] = (widget, window)
             for key in [key for key in self._windows if key not in shown]:
                 widget, window = self._windows.pop(key)
-                try:
+                # deleted with its window: nothing left to describe
+                with contextlib.suppress(RuntimeError):
                     window.removeEventFilter(self)
                     self._on_close(widget)
-                except RuntimeError:  # deleted with its window: nothing left to describe
-                    pass
             for key, (widget, window) in shown.items():
                 if key not in self._windows:
                     self._windows[key] = (widget, window)
@@ -725,13 +712,11 @@ class ActivityRecorder(QObject, SignalRegistry):
     def _late_window_shot(self, widget: QWidget, ev: Dict[str, Any]) -> None:
         if not self.recording:
             return
-        try:
+        with contextlib.suppress(RuntimeError):
             if widget.isVisible():
                 shot = self._take_screenshot(widget.frameGeometry().center())
                 if shot:
                     self._log("window_shot", window=ev.get("window"), shot=shot)
-        except RuntimeError:
-            pass  # widget already deleted
 
     def _on_close(self, widget: QWidget) -> None:
         if not self._is_real_window(widget):
@@ -748,13 +733,11 @@ class ActivityRecorder(QObject, SignalRegistry):
         if form is None:
             return None
         info: Dict[str, Any] = {}
-        try:
+        with contextlib.suppress(Exception):
             info["layer"] = _describe_layer(form.layer())
             feature = form.feature()
             info["feature_id"] = feature.id() if feature.isValid() else None
             info["mode"] = str(form.mode()).split(".")[-1]
-        except Exception:
-            pass
         return info
 
     # ---- QGIS signals ------------------------------------------------------
@@ -897,11 +880,9 @@ class ActivityRecorder(QObject, SignalRegistry):
 
     def _remove_note_shortcut(self) -> None:
         if self._note_shortcut is not None:
-            try:
+            with contextlib.suppress(Exception):
                 self._note_shortcut.setParent(None)
                 self._note_shortcut.deleteLater()
-            except Exception:
-                pass
             self._note_shortcut = None
 
     # ---- screenshots -------------------------------------------------------
@@ -964,7 +945,7 @@ class ActivityRecorder(QObject, SignalRegistry):
         state: Dict[str, Any] = {"project": QgsProject.instance().fileName() or None}
         if iface is None:
             return state
-        try:
+        with contextlib.suppress(Exception):
             state["active_layer"] = _describe_layer(iface.activeLayer())
             canvas = iface.mapCanvas()
             state["map_tool"] = _describe_tool(canvas.mapTool())
@@ -976,8 +957,6 @@ class ActivityRecorder(QObject, SignalRegistry):
                 for w in QApplication.topLevelWidgets()
                 if w.isVisible() and w.windowTitle() and w is not iface.mainWindow()
             ]
-        except Exception:
-            pass
         return state
 
     def _write_session_file(self, label: str) -> None:
@@ -1024,7 +1003,7 @@ class ActivityRecorder(QObject, SignalRegistry):
 
 def _label_for(widget: QWidget) -> Optional[str]:
     """Best-effort human label for an input: its buddy QLabel, else its tooltip/placeholder."""
-    try:
+    with contextlib.suppress(Exception):
         root = _root_window(widget)
         for label in root.findChildren(QLabel):
             if label.buddy() is widget and label.text():
@@ -1033,8 +1012,6 @@ def _label_for(widget: QWidget) -> Optional[str]:
             return _clean(widget.placeholderText())
         if widget.toolTip():
             return _clean(widget.toolTip())
-    except Exception:
-        pass
     return None
 
 

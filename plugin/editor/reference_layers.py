@@ -17,7 +17,7 @@ import hashlib
 import math
 import os
 from functools import lru_cache
-from xml.etree.ElementTree import ParseError
+from xml.etree.ElementTree import ParseError  # nosec B405 - only the exception type
 
 from qgis.core import (
     Qgis,
@@ -213,7 +213,7 @@ def _image(source: dict, name: str, url: str) -> QgsRasterLayer | None:
     placement = world_file(source, image.width(), image.height())
     if placement is None:
         return None
-    key = hashlib.sha1(url.encode() + repr(placement).encode()).hexdigest()
+    key = hashlib.sha1(url.encode() + repr(placement).encode(), usedforsecurity=False).hexdigest()
     path = os.path.join(_cache_dir(), f"{key}.png")
     if not os.path.exists(path):
         image.save(path, "PNG")
@@ -239,7 +239,7 @@ def _kml_icon(href: str) -> tuple[str, float] | None:
     image = QImage()
     if not data or not image.loadFromData(data):
         return None
-    path = os.path.join(_cache_dir(), f"{hashlib.sha1(url.encode()).hexdigest()}.png")
+    path = os.path.join(_cache_dir(), f"{hashlib.sha1(url.encode(), usedforsecurity=False).hexdigest()}.png")
     if not os.path.exists(path):
         image.save(path, "PNG")
     return path, image.width() / max(1.0, max(image.width(), image.height()) / KML_ICON_PX)

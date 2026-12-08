@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 import re
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405 - expat: no external entities, expansion capped
 
 _NUMBER = re.compile(r"\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)")
 _HEX = re.compile(r"[0-9a-fA-F]+")
@@ -210,7 +210,7 @@ def _overlay_geometry(element) -> dict | None:
 def parse_kml(data: bytes) -> list[dict]:
     """togeojson's kml() with skipNullGeometry: the placemarks, then the ground overlays,
     each ``{"type": "Feature", "geometry", "properties"}`` and an ``id`` when it has one."""
-    root = ET.fromstring(data)
+    root = ET.fromstring(data)  # nosec B314
     styles, schema = _style_map(root), _schema(root)
     features = []
     for element in root.iter():

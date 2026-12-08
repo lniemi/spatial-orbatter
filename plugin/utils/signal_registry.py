@@ -6,6 +6,7 @@ disarm, including signals on layers that may already be deleted — hence the
 per-connection try/except on teardown.
 """
 
+import contextlib
 from typing import Any, Callable, List, Tuple
 
 
@@ -32,14 +33,10 @@ class SignalRegistry:
 
     def _disconnect_all(self) -> None:
         for signal, slot in self._connections:
-            try:
+            with contextlib.suppress(Exception):
                 signal.disconnect(slot)
-            except Exception:
-                pass
         self._connections.clear()
         for layer, signal_name, slot in self._layer_connections:
-            try:
+            with contextlib.suppress(Exception):
                 getattr(layer, signal_name).disconnect(slot)
-            except Exception:
-                pass
         self._layer_connections.clear()
