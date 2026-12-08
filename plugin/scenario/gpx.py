@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from typing import Any
-from xml.dom import Node, minidom
+from xml.dom import Node, minidom  # nosec B408 - expat: no external entities, expansion capped
 from xml.parsers.expat import ExpatError
 
 GPXX_URI = "http://www.garmin.com/xmlschemas/GpxExtensions/v3"
@@ -191,7 +191,7 @@ def convert(text: str) -> dict:
     try:
         # Expat fetches no external entities and caps expansion; the plugin reads KML and
         # MilX with ElementTree on the same terms (S314 is ignored project-wide).
-        document = minidom.parseString(text.encode("utf-8"))  # noqa: S318
+        document = minidom.parseString(text.encode("utf-8"))  # noqa: S318  # nosec B318
     except ExpatError as error:
         raise ValueError("Could not parse GPX XML") from error
     gpx = _first(document, "gpx")

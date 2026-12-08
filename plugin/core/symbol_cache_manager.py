@@ -30,7 +30,7 @@ class SymbolCacheManager(QObject):
         # Sort options for consistent ordering
         sorted_options = sorted(options.items())
         unique_str = sidc + str(sorted_options)
-        return hashlib.md5(unique_str.encode("utf-8")).hexdigest()
+        return hashlib.md5(unique_str.encode("utf-8"), usedforsecurity=False).hexdigest()
 
     def _get_filepath(self, sidc: str, options: Dict[str, Any]) -> str:
         """Get file path for cached symbol"""

@@ -2,6 +2,7 @@
 Standalone symbol generation core that can be used by forms, actions, and the main UI
 """
 
+import contextlib
 import os
 from typing import Any, Dict, Optional, Tuple
 
@@ -228,10 +229,8 @@ class SymbolGeneratorCore:
             options["combatEffectiveness"] = combat_effectiveness
         direction = field_schema.get_attr(attributes, "direction")
         if direction:
-            try:
+            with contextlib.suppress(Exception):
                 options["direction"] = float(direction)
-            except Exception:
-                pass
         speed = field_schema.get_attr(attributes, "speed")
         if speed:
             options["speed"] = speed
@@ -243,12 +242,10 @@ class SymbolGeneratorCore:
             options["type"] = type_value
         quantity = field_schema.get_attr(attributes, "quantity")
         if quantity:
-            try:
+            with contextlib.suppress(Exception):
                 qty = int(quantity)
                 if qty > 1:
                     options["quantity"] = str(qty)
-            except Exception:
-                pass
 
         # Reinforced/Reduced
         reinforced = field_schema.get_attr(attributes, "reinforcedReduced", "Not Applicable")

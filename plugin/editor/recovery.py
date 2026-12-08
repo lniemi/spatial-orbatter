@@ -55,7 +55,7 @@ class DraftStore:
 
     @staticmethod
     def _key(scenario_id: str) -> str:
-        return hashlib.sha1(str(scenario_id).encode("utf-8")).hexdigest()[:20]
+        return hashlib.sha1(str(scenario_id).encode("utf-8"), usedforsecurity=False).hexdigest()[:20]
 
     def _paths(self, scenario_id: str, offered: int | None = None) -> tuple[Path, Path]:
         stem = self._key(scenario_id) + (f".offered-{int(offered)}" if offered else "")

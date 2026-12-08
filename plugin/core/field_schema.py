@@ -35,6 +35,7 @@ This module is importable without QGIS — the QGIS-facing helpers
 import qgis lazily so the pure-mapping parts can be exercised headlessly.
 """
 
+import contextlib
 from typing import Any, Dict, Mapping, NamedTuple, Optional, Tuple
 
 # Field type tags (kept abstract so this module imports without QGIS).
@@ -470,12 +471,10 @@ def missing_fields(layer, specs: Tuple[FieldSpec, ...] = DEFAULT_FIELDS) -> list
 
 def apply_field_aliases(layer, specs: Tuple[FieldSpec, ...] = ALL_FIELDS) -> None:
     """Set human-readable attribute-form aliases for canonical fields."""
-    try:
+    # Aliases are cosmetic; never let them break layer setup.
+    with contextlib.suppress(Exception):
         by_name = {s.name: s for s in specs}
         for idx, field in enumerate(layer.fields()):
             spec = by_name.get(field.name())
             if spec is not None and spec.label:
                 layer.setFieldAlias(idx, spec.label)
-    except Exception:
-        # Aliases are cosmetic; never let them break layer setup.
-        pass
