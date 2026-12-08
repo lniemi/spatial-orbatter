@@ -2,8 +2,8 @@
 """Prepare a release on develop: the one step a release needs before its pull request
 into master (CONTRIBUTING.md, "Versions and releases").
 
-It works out the next number from the latest release tag (the next minor, or with
---major the next major), writes it into ``plugin/metadata.txt`` with a changelog entry
+It works out the next number from the latest release tag (the next minor, with --major
+the next major, with --patch the next patch), writes it into ``plugin/metadata.txt`` with a changelog entry
 listing the pull requests merged since the last release, freezes the documentation under
 that number (Docusaurus versioned docs, only the newest release kept), and commits the
 result on a ``prepare/X.Y.Z`` branch made from origin/develop. Unless --no-pr is given it
@@ -11,6 +11,7 @@ pushes the branch and opens the pull request into develop with the GitHub CLI.
 
     python scripts/prepare_release.py             # a normal release: 0.3.0 after 0.2.0
     python scripts/prepare_release.py --major     # a big one: 1.0.0 after 0.9.0
+    python scripts/prepare_release.py --patch     # a fix: 0.4.1 after 0.4.0
     python scripts/prepare_release.py --dry-run   # show the number and the changelog only
 
 Once that pull request is merged, open the release pull request develop -> master; its
@@ -101,6 +102,7 @@ def freeze_docs(version: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--major", action="store_true", help="a big release: raise the major number")
+    parser.add_argument("--patch", action="store_true", help="a fix release: raise the patch number")
     parser.add_argument("--dry-run", action="store_true", help="print the number and changelog, change nothing")
     parser.add_argument("--no-pr", action="store_true", help="commit on the branch but do not push or open a PR")
     args = parser.parse_args()
@@ -109,7 +111,7 @@ def main() -> int:
     # an older one would otherwise refuse the fetch.
     run("git", "fetch", "--quiet", "origin", "--tags", "--prune", "--force")
     try:
-        version = text(next_release(args.major))
+        version = text(next_release(args.major, args.patch))
     except VersionError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

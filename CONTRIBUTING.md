@@ -149,7 +149,8 @@ The only decision a release needs is whether it is a normal one or a big one.
 |---|---|
 | Normal release | minor +1, patch back to 0: 0.2.0 → **0.3.0** |
 | Big release | major +1: 0.9.0 → **1.0.0** |
-| Each pull request merged into `develop` between releases | patch +1, for the `dev` build: **0.3.1, 0.3.2, …** |
+| Fix release | patch +1: 0.4.0 → **0.4.1** |
+| Each pull request merged into `develop` between releases | patch +1 on the latest release, for the `dev` build: **0.3.1, 0.3.2, …** |
 
 `plugin/metadata.txt` holds the number of the latest release and changes once per release,
 never on an ordinary merge. The git tags are the record everything else is worked out
@@ -162,6 +163,7 @@ A release is two pull requests:
    ```bash
    python scripts/prepare_release.py            # normal release
    python scripts/prepare_release.py --major    # big release
+   python scripts/prepare_release.py --patch    # fix release
    python scripts/prepare_release.py --dry-run  # only show the number and the changelog
    ```
 
@@ -177,7 +179,7 @@ A release is two pull requests:
    ```
 
    It runs the full tests and `Release version`, which fails if `metadata.txt` does not hold
-   the next minor or next major after the latest tag, the mistake of skipping the prepare
+   the next minor, major or patch number after the latest tag, the mistake of skipping the prepare
    step. Merging it runs `release.yml`: the same check, the tag `vX.Y.Z` on the merge commit,
    the GitHub release with the plugin zip, and the changelog entry as its notes.
 
@@ -191,8 +193,6 @@ keep the previous release's numbers, so none of them outranks the release it lea
 The number goes only into the zip, its name and the pre-release's title, never into the
 repository. The QGIS plugin manager orders these numbers correctly (0.2.5 before 0.3.0,
 0.2.10 after 0.2.9), so a tester on a `dev` build is offered the next release.
-
-Keep `experimental=True` in `metadata.txt` until 1.0.
 
 ## 7. Documentation site
 
