@@ -12,14 +12,23 @@ Spatial Orbatter runs on QGIS 3 (Qt 5) and QGIS 4 (Qt 6). It has been tested on 
 development branch has so far been exercised on QGIS 4.2 only. The plugin needs nothing
 else: the JavaScript libraries it uses run on the Qt engine that ships inside QGIS.
 
+## From the plugin repository
+
+Spatial Orbatter is in the
+[QGIS plugin repository](https://plugins.qgis.org/plugins/spatial_orbatter/). In QGIS open
+**Plugins › Manage and Install Plugins…**, search for *Spatial Orbatter* under **All**,
+select it and click **Install Plugin**. When a new version is published, the plugin manager
+lists it under **Upgradeable**.
+
 ## From a zip file
 
-The plugin is not in the QGIS plugin repository yet, so it is installed from a zip file:
+A zip file is for trying what is coming, or for a release the plugin repository has not
+approved yet:
 
 1. On the repository's [Releases page](https://github.com/lniemi/spatial-orbatter/releases),
-   pick a numbered release for normal use, or the **Development build** to try what is
-   coming: it is rebuilt after every change merged into `develop`, and has passed the quick
-   tests but not the full test matrix a release goes through.
+   pick the **Development build**, which is rebuilt after every change merged into
+   `develop` and has passed the quick tests but not the full test matrix a release goes
+   through, or a numbered release.
 2. Under the release's **Assets**, download **`spatial-orbatter-X.Y.Z.zip`**.
 
    :::warning Not the Source code archives
@@ -41,8 +50,8 @@ Installed**, then restart QGIS. Scenarios and settings are not affected.
 :::
 The *ORBAT Mapper* toolbar appears under QGIS's own toolbars when the editor is opened.
 
-To update, install a newer zip the same way; it replaces the installed version. The plugin
-manager does not update a plugin installed from a zip by itself.
+To update a zip install, install a newer zip the same way; it replaces the installed
+version.
 
 ## From the repository
 
