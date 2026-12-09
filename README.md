@@ -49,14 +49,16 @@ Qt's JavaScript engine inside QGIS: no native dependencies, one zip for every pl
 ## Install
 
 Spatial Orbatter runs on QGIS 3 (Qt 5) and QGIS 4 (Qt 6), and has been tested on QGIS
-3.40.8 (Bratislava) and newer 3.x releases and on QGIS 4.2. It is not in the QGIS plugin
-repository yet:
+3.40.8 (Bratislava) and newer 3.x releases and on QGIS 4.2. It is in the
+[QGIS plugin repository](https://plugins.qgis.org/plugins/spatial_orbatter/): in QGIS open
+**Plugins › Manage and Install Plugins…**, search for *Spatial Orbatter* and click
+**Install Plugin**. The plugin manager also offers each new version as an upgrade.
 
-1. Download `spatial-orbatter-X.Y.Z.zip` from a release's *Assets* on the
-   [Releases page](https://github.com/lniemi/spatial-orbatter/releases), or from the
-   *Development build* for the latest state of `develop`. Not the *Source code* archives:
-   they hold the whole repository and QGIS cannot install them.
-2. In QGIS: **Plugins › Manage and Install Plugins… › Install from ZIP**.
+For the latest state of `develop`, download `spatial-orbatter-X.Y.Z.zip` from the
+*Development build*'s *Assets* on the
+[Releases page](https://github.com/lniemi/spatial-orbatter/releases) and install it with
+**Install from ZIP** in the same dialog. Not the *Source code* archives: they hold the
+whole repository and QGIS cannot install them.
 
 The [installation guide](https://lniemi.github.io/spatial-orbatter/installation) has the
 details, and installing from a clone for development.
